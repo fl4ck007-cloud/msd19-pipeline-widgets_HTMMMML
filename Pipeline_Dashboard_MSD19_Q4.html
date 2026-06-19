@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipeline Dashboard — MSD19 · Q4 2026</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,Helvetica,sans-serif;background:#EAECF0;min-height:100vh;padding:24px 16px}
+  .card{background:#fff;border-radius:14px;border:1px solid #D8DDE6;max-width:1100px;margin:0 auto;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+  .header{background:#1E3A5F;padding:18px 26px;color:#fff;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+  .header h1{font-size:18px;font-weight:700}
+  .header .sub{font-size:11px;color:#A9C2E0}
+  .tabs{display:flex;gap:2px;padding:12px 26px 0;border-bottom:1px solid #D8DDE6;overflow-x:auto}
+  .tab{border:none;background:none;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;color:#8A9BB0;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .15s}
+  .tab.active{color:#1565A0;border-bottom-color:#1565A0}
+  .tab:hover:not(.active){color:#1E3A5F}
+  .content{padding:26px}
+  .kpi-row{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .kpi{background:#F4F6F9;border:1px solid #D8DDE6;border-radius:10px;padding:14px 16px;flex:1;min-width:130px}
+  .kpi-label{font-size:10.5px;color:#8A9BB0;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+  .kpi-value{font-size:26px;font-weight:700;color:#1E3A5F;line-height:1.1}
+  .kpi-sub{font-size:10.5px;color:#8A9BB0;margin-top:4px}
+  .band{border-radius:8px;padding:9px 16px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:#fff;margin-bottom:12px}
+  .band .right{font-weight:500;opacity:.9;font-size:11px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .bar-chart{width:100%}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+  .bar-label{font-size:11.5px;color:#1E3A5F;width:190px;flex-shrink:0;text-align:right;padding-right:4px}
+  .bar-track{flex:1;background:#D8DDE6;border-radius:4px;height:18px;position:relative}
+  .bar-fill{height:18px;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:7px;min-width:4px}
+  .bar-fill span{font-size:10.5px;font-weight:700;color:#fff;white-space:nowrap}
+  .bar-fill.short{background:transparent!important;justify-content:flex-start;padding-right:0;padding-left:4px}
+  .bar-fill.short span{color:#1E3A5F}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  thead tr{background:#1E3A5F;color:#fff}
+  th{text-align:left;padding:8px 10px;font-weight:600;white-space:nowrap}
+  tbody tr{border-bottom:1px solid #D8DDE6}
+  tbody tr:nth-child(even){background:#F4F6F9}
+  tbody tr:hover{background:#EAF2FF}
+  td{padding:7px 10px;vertical-align:middle}
+  .pill{display:inline-block;border-radius:12px;padding:2px 10px;font-size:10.5px;font-weight:700}
+  .pill-blue{background:#E3F2FD;color:#0D47A1}
+  .pill-green{background:#E8F5E9;color:#1B5E20}
+  .pill-industry{background:#E3F2FD;color:#1565A0}
+  .pill-brand{background:#FBE9E7;color:#E65100}
+  .val-strong{font-weight:700;color:#1E3A5F}
+  .val-dim{color:#8A9BB0}
+  .donut-wrap{display:flex;align-items:center;gap:16px;padding:6px 0}
+  .donut-legend{display:flex;flex-direction:column;gap:6px}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#1E3A5F}
+  .legend-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+  .info-box{font-size:10.5px;color:#8A9BB0;margin-top:12px;padding:8px 12px;background:#F4F6F9;border-radius:8px;border:1px solid #D8DDE6}
+  .footer{border-top:1px solid #D8DDE6;padding:10px 26px;display:flex;justify-content:space-between;font-size:10.5px;color:#8A9BB0}
+  .search-bar{display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap}
+  .search-bar input{padding:7px 12px;border:1px solid #D8DDE6;border-radius:8px;font-size:12.5px;width:260px;outline:none}
+  .search-bar input:focus{border-color:#1565A0}
+  .search-bar select{padding:7px 10px;border:1px solid #D8DDE6;border-radius:8px;font-size:12.5px;outline:none;background:#fff}
+  .count-badge{font-size:11px;color:#8A9BB0;margin-left:auto}
+  @media(max-width:680px){.grid2{grid-template-columns:1fr}.bar-label{width:120px;font-size:10.5px}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>Pipeline Executive Dashboard — MSD19</h1>
+    <span class="sub">Q4 2026 (Okt–Dez) · Opportunities · Not Lost · CSV 19 Jun 2026</span>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('overview',this)">Overview</button>
+    <button class="tab" onclick="showTab('customers',this)">By Customer</button>
+    <button class="tab" onclick="showTab('brand_industry',this)">Brand vs. Industry</button>
+    <button class="tab" onclick="showTab('top_opps',this)">Top Opportunities</button>
+    <button class="tab" onclick="showTab('all_opps',this)">All Opportunities</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="content" id="tab-overview">
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-label">Total Pipeline</div><div class="kpi-value">€27.4M</div><div class="kpi-sub">All opportunities</div></div>
+      <div class="kpi"><div class="kpi-label">Total Upfront</div><div class="kpi-value">€2.85M</div><div class="kpi-sub">Committed upfront</div></div>
+      <div class="kpi"><div class="kpi-label">Opportunities</div><div class="kpi-value">65</div><div class="kpi-sub">Excl. leads</div></div>
+      <div class="kpi" style="border-color:#C5CAE9"><div class="kpi-label">Leads (separate)</div><div class="kpi-value" style="color:#8A9BB0">35</div><div class="kpi-sub">€2.82M potential</div></div>
+    </div>
+    <div class="band" style="background:#1565A0">NEW BUSINESS <span class="right">Excl. renewals (DSx Load)</span></div>
+    <div class="kpi-row" style="margin-bottom:20px">
+      <div class="kpi"><div class="kpi-label">NB Rental</div><div class="kpi-value" style="color:#1565A0">€26.3M</div><div class="kpi-sub">Excl. renewals</div></div>
+      <div class="kpi"><div class="kpi-label">NB Upfront</div><div class="kpi-value" style="color:#1565A0">€2.85M</div><div class="kpi-sub">Upfront only</div></div>
+      <div class="kpi"><div class="kpi-label">NB Deals</div><div class="kpi-value" style="color:#1565A0">43</div><div class="kpi-sub">Opportunities</div></div>
+      <div class="kpi"><div class="kpi-label">Commit Stage</div><div class="kpi-value" style="color:#1565A0">0</div><div class="kpi-sub">Stage: Commit</div></div>
+    </div>
+    <div class="band" style="background:#00897B">RENEWALS <span class="right">DSx Load – RN... deals</span></div>
+    <div class="kpi-row" style="margin-bottom:8px">
+      <div class="kpi"><div class="kpi-label">Renewal Rental</div><div class="kpi-value" style="color:#00897B">€1.10M</div><div class="kpi-sub">Existing contracts</div></div>
+      <div class="kpi"><div class="kpi-label">Renewal Deals</div><div class="kpi-value" style="color:#00897B">22</div><div class="kpi-sub">Active renewals</div></div>
+      <div class="kpi"><div class="kpi-label">Commit Stage</div><div class="kpi-value" style="color:#00897B">21</div><div class="kpi-sub">Stage: Commit</div></div>
+      <div class="kpi" style="background:#fff;border:none">
+        <div class="kpi-label" style="margin-bottom:8px">New biz vs renewal</div>
+        <div class="donut-wrap">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#D8DDE6" stroke-width="14"/>
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#1565A0" stroke-width="14"
+              stroke-dasharray="124" stroke-dashoffset="47.1" transform="rotate(-90 40 40)"/>
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#00897B" stroke-width="14"
+              stroke-dasharray="64" stroke-dashoffset="-76.9" transform="rotate(-90 40 40)"/>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-item"><span class="legend-dot" style="background:#1565A0"></span>New 66%</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#00897B"></span>Renew 34%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMERS -->
+  <div class="content" id="tab-customers" style="display:none">
+    <div class="grid2">
+      <div>
+        <div class="band" style="background:#1565A0">New Business by Customer <span class="right">rental + upfront €</span></div>
+        <div class="bar-chart" id="chart-nb-cust"></div>
+      </div>
+      <div>
+        <div class="band" style="background:#00897B">Renewals by Customer <span class="right">rental €</span></div>
+        <div class="bar-chart" id="chart-ren-cust"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BRAND vs INDUSTRY -->
+  <div class="content" id="tab-brand_industry" style="display:none">
+    <div class="kpi-row" style="margin-bottom:20px">
+      <div class="kpi" style="border-color:#FFCCBC"><div class="kpi-label">Brand Sales</div><div class="kpi-value" style="color:#E65100">€8.12M</div><div class="kpi-sub">36 deals</div></div>
+      <div class="kpi" style="border-color:#BBDEFB"><div class="kpi-label">Industry Sales</div><div class="kpi-value" style="color:#1565A0">€22.1M</div><div class="kpi-sub">29 deals</div></div>
+      <div class="kpi" style="background:#fff;border:none">
+        <div class="kpi-label" style="margin-bottom:8px">Split (by deal count)</div>
+        <div class="donut-wrap">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#D8DDE6" stroke-width="14"/>
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#E65100" stroke-width="14"
+              stroke-dasharray="104" stroke-dashoffset="47.1" transform="rotate(-90 40 40)"/>
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#1565A0" stroke-width="14"
+              stroke-dasharray="84" stroke-dashoffset="-56.9" transform="rotate(-90 40 40)"/>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-item"><span class="legend-dot" style="background:#E65100"></span>Brand 55%</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#1565A0"></span>Industry 45%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="band" style="background:#E65100">Brand Sales by Owner <span class="right">combined €</span></div>
+        <div class="bar-chart" id="chart-brand-owner"></div>
+      </div>
+      <div>
+        <div class="band" style="background:#1565A0">Industry Sales by Owner <span class="right">combined €</span></div>
+        <div class="bar-chart" id="chart-industry-owner"></div>
+      </div>
+    </div>
+    <div class="info-box">Industry = AZAR Rob · SCHIFFER Stefanie · BACHELIER Frank · SCHMID Moritz · EINHOLZ Alexander · alle anderen = Brand Sales</div>
+  </div>
+
+  <!-- TOP OPPORTUNITIES -->
+  <div class="content" id="tab-top_opps" style="display:none">
+    <div class="band" style="background:#1565A0">New Business — Top 10 by Value <span class="right" id="top10-total"></span></div>
+    <div id="table-top-opps"></div>
+  </div>
+
+  <!-- ALL OPPORTUNITIES -->
+  <div class="content" id="tab-all_opps" style="display:none">
+    <div class="band" style="background:#1565A0">All New Business Opportunities — Q4 2026 (Okt–Dez) <span class="right" id="all-opps-count"></span></div>
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="🔍  Suche nach Name, Kunde, Owner…" oninput="filterAllOpps()">
+      <select id="filter-type" onchange="filterAllOpps()">
+        <option value="">Alle (Brand + Industry)</option>
+        <option value="Industry">Industry Sales</option>
+        <option value="Brand">Brand Sales</option>
+      </select>
+      <select id="filter-forecast" onchange="filterAllOpps()">
+        <option value="">Alle Forecast</option>
+        <option value="Upside">Upside</option>
+        <option value="Commit">Commit</option>
+        <option value="Safe">Safe</option>
+        <option value="Longshot">Longshot</option>
+      </select>
+      <span class="count-badge" id="filter-count"></span>
+    </div>
+    <div id="table-all-opps"></div>
+  </div>
+
+  <div class="footer">
+    <span>MSD19 · Moritz Schmid · 3DS Dassault Systèmes</span>
+    <span>Confidential · Internal Use Only</span>
+  </div>
+</div>
+
+<script>
+const NB_CUST    = [{"name": "Pepperl+Fuchs SE", "value": 10617293.0}, {"name": "Homag GmbH", "value": 7231000.0}, {"name": "CLAAS KGaA", "value": 4793465.0}, {"name": "ABB Information Systems", "value": 1587000.0}, {"name": "Meyer Werft GmbH", "value": 1170000.0}, {"name": "Körber AG", "value": 800000.0}, {"name": "J.M. Voith SE & Co.", "value": 800000.0}, {"name": "Syntegon Technology", "value": 500000.0}];
+const REN_CUST   = [{"name": "Rolls-Royce Solutions", "value": 443202.79}, {"name": "Pepperl+Fuchs SE", "value": 390320.56}, {"name": "Siemens Energy Global", "value": 211992.94}, {"name": "Freudenberg FST", "value": 28383.0}];
+const BRAND_OWNER= [{"name": "YALIN Emre", "value": 2100000.0}, {"name": "GLOCKNER Kilian", "value": 1512000.0}, {"name": "BOLLIGER Ital", "value": 1354000.0}, {"name": "FAHL Nadine", "value": 1045516.2899999999}, {"name": "LANGKAU Stephan", "value": 800000.0}, {"name": "SOLARINO Massimo", "value": 600000.0}, {"name": "PRAT Yannick", "value": 320000.0}, {"name": "MAYER Joerg", "value": 180000.0}, {"name": "DAMEN Jacques", "value": 111000.0}, {"name": "GRAUPNER Tom-David", "value": 75000.0}, {"name": "KROK Julia", "value": 21000.0}];
+const IND_OWNER  = [{"name": "BACHELIER Frank", "value": 11077293.0}, {"name": "SCHMID Moritz", "value": 5181000.0}, {"name": "AZAR Rob", "value": 4030973.0}, {"name": "SCHIFFER Stefanie", "value": 1823383.0}];
+const ALL_OPPS   = [{"name": "P+F - Placeholder ASC to YSC, 5Y no Exit", "customer": "Pepperl+Fuchs SE", "close": "Dec 26", "forecast": "Upside", "owner": "BACHELIER Frank", "rental": 10207293.0, "upfront": 0.0, "type": "Industry"}, {"name": "Move to Cloud with FHM 2026", "customer": "Homag GmbH", "close": "Dec 26", "forecast": "Upside", "owner": "SCHMID Moritz", "rental": 4956000.0, "upfront": 0.0, "type": "Industry"}, {"name": "CLAAS - 5yrs 50% FHM", "customer": "CLAAS KGaA", "close": "Nov 26", "forecast": "Upside", "owner": "AZAR Rob", "rental": 2580000.0, "upfront": 0.0, "type": "Industry"}, {"name": "HOMAG | CATIA V5 -> CATIA 3DX", "customer": "Homag GmbH", "close": "Dec 26", "forecast": "Upside", "owner": "YALIN Emre", "rental": 2100000.0, "upfront": 0.0, "type": "Brand"}, {"name": "AMB-ValueUpgrade-ABB-SOLIDWORKS", "customer": "ABB Information Systems", "close": "Nov 26", "forecast": "Longshot", "owner": "GLOCKNER Kilian", "rental": 1512000.0, "upfront": 0.0, "type": "Brand"}, {"name": "CLAAS - Program-/Project-/ Task- Mgnt (CTM)", "customer": "CLAAS KGaA", "close": "Oct 26", "forecast": "Upside", "owner": "BOLLIGER Ital", "rental": 1354000.0, "upfront": 0.0, "type": "Brand"}, {"name": "Global 3DX Engagement 2026", "customer": "Körber AG", "close": "Nov 26", "forecast": "Upside", "owner": "SCHIFFER Stefanie", "rental": 800000.0, "upfront": 0.0, "type": "Industry"}, {"name": "VOITH Backbone RFP: One Voith Engineering CAD & P.", "customer": "J.M. Voith SE & Co.", "close": "Dec 26", "forecast": "Upside", "owner": "LANGKAU Stephan", "rental": 800000.0, "upfront": 0.0, "type": "Brand"}, {"name": "MW - CADMATIC Replacement", "customer": "Meyer Werft GmbH", "close": "Dec 26", "forecast": "Upside", "owner": "AZAR Rob", "rental": 0.0, "upfront": 600000.0, "type": "Industry"}, {"name": "CLAAS_MODSIM for Designers & Multiphysics Simulat.", "customer": "CLAAS KGaA", "close": "Nov 26", "forecast": "Upside", "owner": "SOLARINO Massimo", "rental": 0.0, "upfront": 600000.0, "type": "Brand"}, {"name": "3DX Engagement 2026", "customer": "Syntegon Technology", "close": "Dec 26", "forecast": "Upside", "owner": "SCHIFFER Stefanie", "rental": 500000.0, "upfront": 0.0, "type": "Industry"}, {"name": "BAUER - Planning Opportunity - RFx PLM  / 3Yrs", "customer": "Bauer Maschinen Gmbh", "close": "Dec 26", "forecast": "Upside", "owner": "BACHELIER Frank", "rental": 480000.0, "upfront": 0.0, "type": "Industry"}, {"name": "PLN Expansion into ANDRITZ Group", "customer": "Andritz Schuler Gmbh", "close": "Dec 26", "forecast": "Upside", "owner": "SCHIFFER Stefanie", "rental": 480000.0, "upfront": 0.0, "type": "Industry"}, {"name": "P+F - Apriso 2027 need", "customer": "Pepperl+Fuchs SE", "close": "Dec 26", "forecast": "Upside", "owner": "PRAT Yannick", "rental": 0.0, "upfront": 320000.0, "type": "Brand"}, {"name": "MW Capital Programs", "customer": "Meyer Werft GmbH", "close": "Dec 26", "forecast": "Upside", "owner": "AZAR Rob", "rental": 0.0, "upfront": 300000.0, "type": "Industry"}, {"name": "Extend Scope 3DEXP, Access of solution to busines.", "customer": "Meyer Werft GmbH", "close": "Dec 26", "forecast": "Upside", "owner": "AZAR Rob", "rental": 0.0, "upfront": 250000.0, "type": "Industry"}, {"name": "HOMAG - Planning opportunity. NC Machining", "customer": "Homag GmbH", "close": "Dec 26", "forecast": "Upside", "owner": "SCHMID Moritz", "rental": 0.0, "upfront": 175000.0, "type": "Industry"}, {"name": "Siemens  Energy - Industry Transformation -> GTM.", "customer": "Siemens Energy Global", "close": "Nov 26", "forecast": "Upside", "owner": "BACHELIER Frank", "rental": 0.0, "upfront": 150000.0, "type": "Industry"}, {"name": "Otto Fuchs - Planning Opportunity - 3DExp. Engage.", "customer": "Otto Fuchs Kg", "close": "Oct 26", "forecast": "Upside", "owner": "BACHELIER Frank", "rental": 150000.0, "upfront": 0.0, "type": "Industry"}, {"name": "Extra licenses RFP 2 DELMIA Apriso", "customer": "Rolls-Royce Solutions", "close": "Dec 26", "forecast": "Longshot", "owner": "DAMEN Jacques", "rental": 0.0, "upfront": 111000.0, "type": "Brand"}, {"name": "JMR17_Siemens Energy_Abaqus2", "customer": "Siemens Energy Global", "close": "Nov 26", "forecast": "Upside", "owner": "MAYER Joerg", "rental": 100000.0, "upfront": 0.0, "type": "Brand"}, {"name": "CLAAS - DELMIA Virtual Factory Le Mans", "customer": "CLAAS KGaA", "close": "Dec 26", "forecast": "Upside", "owner": "AZAR Rob", "rental": 0.0, "upfront": 90000.0, "type": "Industry"}, {"name": "P+F - Material & Product Compliance/ Material Tes.", "customer": "Pepperl+Fuchs SE", "close": "Nov 26", "forecast": "Upside", "owner": "BACHELIER Frank", "rental": 90000.0, "upfront": 0.0, "type": "Industry"}, {"name": "SIMULIA AI Based", "customer": "Freudenberg Technology Innovation Se & Co. Kg", "close": "Nov 26", "forecast": "Upside", "owner": "MAYER Joerg", "rental": 80000.0, "upfront": 0.0, "type": "Brand"}, {"name": "CLAAS - Extension Robotics - Replace ALMA", "customer": "CLAAS KGaA", "close": "Nov 26", "forecast": "Upside", "owner": "AZAR Rob", "rental": 0.0, "upfront": 75000.0, "type": "Industry"}, {"name": "Global PLM for ABB e-Mobility - Step 1", "customer": "ABB Information Systems", "close": "Oct 26", "forecast": "Upside", "owner": "GRAUPNER Tom-David", "rental": 75000.0, "upfront": 0.0, "type": "Brand"}, {"name": "CLAAS - 3DX Functional Safety", "customer": "CLAAS KGaA", "close": "Dec 26", "forecast": "Upside", "owner": "AZAR Rob", "rental": 0.0, "upfront": 50000.0, "type": "Industry"}, {"name": "RFI APS/MOM - GF Piping- Licenses for a potential.", "customer": "Georg Fischer Rohrleitungssysteme Ag", "close": "Dec 26", "forecast": "Upside", "owner": "SCHMID Moritz", "rental": 0.0, "upfront": 50000.0, "type": "Industry"}, {"name": "CLAAS - Extension DELMIA NC (Part 2)", "customer": "CLAAS KGaA", "close": "Nov 26", "forecast": "Upside", "owner": "AZAR Rob", "rental": 0.0, "upfront": 30000.0, "type": "Industry"}, {"name": "HOMAG - Ortems", "customer": "Homag Polska Sp Zoo", "close": "Dec 26", "forecast": "Upside", "owner": "KROK Julia", "rental": 0.0, "upfront": 21000.0, "type": "Brand"}, {"name": "Define Roadmap to Cloud (3DEXP SaaS), Cloud as a.", "customer": "Meyer Werft GmbH", "close": "Dec 26", "forecast": "Upside", "owner": "AZAR Rob", "rental": 20000.0, "upfront": 0.0, "type": "Industry"}, {"name": "JMR17 - GG - fe-safe", "customer": "Gebauer & Griller", "close": "Nov 26", "forecast": "Upside", "owner": "SCHIFFER Stefanie", "rental": 0.0, "upfront": 15000.0, "type": "Industry"}, {"name": "CLAAS - Simpack KGR/VGR", "customer": "CLAAS KGaA", "close": "Dec 26", "forecast": "Upside", "owner": "AZAR Rob", "rental": 0.0, "upfront": 14465.0, "type": "Industry"}, {"name": "CLAAS_AI in Marketing", "customer": "CLAAS KGaA", "close": "Nov 26", "forecast": "Upside", "owner": "EFFERT Christian", "rental": 0.0, "upfront": 0.0, "type": "Brand"}, {"name": "CLAAS | 2026/2027 | 3DEXPERIENCE Services", "customer": "CLAAS KGaA", "close": "Oct 26", "forecast": "Upside", "owner": "PAULE Marcus", "rental": 0.0, "upfront": 0.0, "type": "Brand"}, {"name": "MW | Q4 I 2026", "customer": "Meyer Werft GmbH", "close": "Dec 26", "forecast": "Upside", "owner": "GIANNOULÈS Katarina Eva", "rental": 0.0, "upfront": 0.0, "type": "Brand"}, {"name": "PEPPERL+FUCHS | P03-2026 | 3DEXPERIENCE VE PROJEC.", "customer": "Pepperl+Fuchs SE", "close": "Dec 26", "forecast": "Upside", "owner": "PAULE Marcus", "rental": 0.0, "upfront": 0.0, "type": "Brand"}, {"name": "CLAAS | ROM | 3DEXPERIENCE TRANSITION TO CLOUD", "customer": "CLAAS KGaA", "close": "Dec 26", "forecast": "Upside", "owner": "PAULE Marcus", "rental": 0.0, "upfront": 0.0, "type": "Brand"}, {"name": "MW | Q3 I 2026", "customer": "Meyer Werft GmbH", "close": "Oct 26", "forecast": "Upside", "owner": "GIANNOULÈS Katarina Eva", "rental": 0.0, "upfront": 0.0, "type": "Brand"}, {"name": "ANDRITZ SCHULER | P01-2026 | 3DEXPERIENCE CONSULT.", "customer": "Andritz Schuler Pressen Gmbh", "close": "Oct 26", "forecast": "Upside", "owner": "PAULE Marcus", "rental": 0.0, "upfront": 0.0, "type": "Brand"}, {"name": "PEPPERL+FUCHS | P02-2026 | 3DEXPERIENCE VE PROJEC.", "customer": "Pepperl+Fuchs SE", "close": "Nov 26", "forecast": "Upside", "owner": "PAULE Marcus", "rental": 0.0, "upfront": 0.0, "type": "Brand"}, {"name": "DELMIA Ortems - Rolls Royce MTU Oppy", "customer": "Rolls-Royce Power Systems Ag", "close": "Oct 26", "forecast": "Upside", "owner": "BELOUIN Nicolas", "rental": 0.0, "upfront": 0.0, "type": "Brand"}, {"name": "KOERBER | 3DEXPERIENCE CONSULTING", "customer": "Körber AG", "close": "Dec 26", "forecast": "Upside", "owner": "PAULE Marcus", "rental": 0.0, "upfront": 0.0, "type": "Brand"}];
+const TOP10      = ALL_OPPS.slice(0,10);
+
+function fmt(v){
+  if(v>=1e6)return`€${(v/1e6).toFixed(2)}M`;
+  if(v>=1000)return`€${Math.round(v/1000)}K`;
+  return v>0?`€${Math.round(v)}`:'—';
+}
+
+function barChart(id, data, color){
+  const el=document.getElementById(id); if(!el)return;
+  const max=Math.max(...data.map(d=>d.value));
+  el.innerHTML=data.map(d=>{
+    const pct=max>0?Math.max(d.value/max*100,.3):0;
+    const short=pct<16;
+    return`<div class="bar-row">
+      <div class="bar-label">${d.name}</div>
+      <div class="bar-track">
+        <div class="bar-fill${short?' short':''}" style="width:${pct}%;background:${short?'transparent':color}">
+          <span style="${short?'color:#1E3A5F':''}">${fmt(d.value)}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function pillClass(fc){
+  if(!fc)return'pill-blue';
+  return {'Commit':'pill-green','Upside':'pill-blue','Safe':'pill-blue','Longshot':'pill-blue'}[fc]||'pill-blue';
+}
+
+function oppTable(data, cid){
+  const el=document.getElementById(cid); if(!el)return;
+  if(!data.length){el.innerHTML='<p style="color:#8A9BB0;padding:20px 0">Keine Ergebnisse.</p>';return;}
+  el.innerHTML=`<table><thead><tr>
+    <th>Opportunity</th><th>Kunde</th><th>Close</th>
+    <th>Forecast</th><th>Typ</th><th>Owner</th><th>Rental €</th><th>Upfront €</th>
+  </tr></thead><tbody>${data.map(o=>`<tr>
+    <td>${o.name}</td>
+    <td style="color:#8A9BB0">${o.customer}</td>
+    <td style="color:#8A9BB0;white-space:nowrap">${o.close}</td>
+    <td><span class="pill ${pillClass(o.forecast)}">${o.forecast}</span></td>
+    <td><span class="pill ${o.type==='Industry'?'pill-industry':'pill-brand'}">${o.type}</span></td>
+    <td style="color:#8A9BB0;white-space:nowrap">${o.owner}</td>
+    <td class="${o.rental>0?'val-strong':'val-dim'}">${fmt(o.rental)}</td>
+    <td class="${o.upfront>0?'val-strong':'val-dim'}">${fmt(o.upfront)}</td>
+  </tr>`).join('')}</tbody></table>`;
+}
+
+function filterAllOpps(){
+  const q=document.getElementById('search-input').value.toLowerCase();
+  const t=document.getElementById('filter-type').value;
+  const fc=document.getElementById('filter-forecast').value;
+  const filtered=ALL_OPPS.filter(o=>{
+    return(!q||(o.name+o.customer+o.owner).toLowerCase().includes(q))
+      &&(!t||o.type===t)&&(!fc||o.forecast===fc);
+  });
+  const total=filtered.reduce((s,o)=>s+Math.max(o.rental,o.upfront),0);
+  document.getElementById('filter-count').textContent=`${filtered.length} Deals · ${fmt(total)}`;
+  oppTable(filtered,'table-all-opps');
+}
+
+function showTab(id,btn){
+  document.querySelectorAll('.content').forEach(el=>el.style.display='none');
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+id).style.display='block';
+  btn.classList.add('active');
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  barChart('chart-nb-cust',   NB_CUST,     '#1565A0');
+  barChart('chart-ren-cust',  REN_CUST,    '#00897B');
+  barChart('chart-brand-owner',BRAND_OWNER,'#E65100');
+  barChart('chart-industry-owner',IND_OWNER,'#1565A0');
+
+  const top10val=TOP10.reduce((s,o)=>s+Math.max(o.rental,o.upfront),0);
+  document.getElementById('top10-total').textContent=`Total: ${fmt(top10val)}`;
+  oppTable(TOP10,'table-top-opps');
+
+  const allVal=ALL_OPPS.reduce((s,o)=>s+Math.max(o.rental,o.upfront),0);
+  document.getElementById('all-opps-count').textContent=`${ALL_OPPS.length} deals · ${fmt(allVal)}`;
+  document.getElementById('filter-count').textContent=`${ALL_OPPS.length} Deals · ${fmt(allVal)}`;
+  oppTable(ALL_OPPS,'table-all-opps');
+});
+</script>
+</body>
+</html>
